@@ -1,0 +1,22 @@
+{
+  "name": "POTS Screening Tool — Driscoll Children's Hospital",
+  "short_name": "POTS Screener",
+  "description": "Preliminary screening tool for Postural Orthostatic Tachycardia Syndrome in children",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#003366",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

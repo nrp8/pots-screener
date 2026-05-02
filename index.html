@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#003366">
+<title>POTS Screening Tool — Driscoll Children's Hospital</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --driscoll-blue: #003366;
+    --driscoll-light: #0066a4;
+    --driscoll-accent: #00a8e1;
+    --bg: #f5f7fa;
+    --card-bg: #ffffff;
+    --text: #1a1a2e;
+    --text-light: #555;
+    --border: #e0e4ea;
+    --success: #2e7d32;
+    --warning: #e65100;
+    --refer: #c62828;
+    --monitor: #2e7d32;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--driscoll-blue), var(--driscoll-light));
+    color: white;
+    padding: 16px 20px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .header .subtitle {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .header .hospital-name {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    opacity: 0.7;
+    margin-bottom: 4px;
+  }
+
+  /* Preliminary Banner */
+  .preliminary-banner {
+    background: #fff3cd;
+    color: #856404;
+    padding: 8px 20px;
+    font-size: 11px;
+    text-align: center;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #ffc107;
+  }
+
+  /* Progress Bar */
+  .progress-container {
+    background: var(--border);
+    height: 4px;
+    width: 100%;
+  }
+  .progress-bar {
+    height: 4px;
+    background: linear-gradient(90deg, var(--driscoll-accent), var(--driscoll-light));
+    transition: width 0.4s ease;
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* Main Content */
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Screens */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+
+  .card h2 {
+    font-size: 17px;
+    color: var(--driscoll-blue);
+    margin-bottom: 12px;
+  }
+
+  .card p, .card li {
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 8px;
+  }
+
+  .card ul {
+    padding-left: 20px;
+  }
+
+  /* Question styles */
+  .question-number {
+    display: inline-block;
+    background: var(--driscoll-accent);
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .question-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .question-help {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+
+  /* Answer options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    font-size: 15px;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    font-family: inherit;
+  }
+
+  .option-btn:hover, .option-btn:active {
+    border-color: var(--driscoll-accent);
+    background: #f0f8ff;
+  }
+
+  .option-btn.selected {
+    border-color: var(--driscoll-light);
+    background: #e3f2fd;
+    font-weight: 600;
+  }
+
+  /* Checkbox group */
+  .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .checkbox-item:hover, .checkbox-item:active {
+    border-color: var(--driscoll-accent);
+    background: #f0f8ff;
+  }
+
+  .checkbox-item.checked {
+    border-color: var(--driscoll-light);
+    background: #e3f2fd;
+  }
+
+  .checkbox-item input {
+    margin-right: 12px;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--driscoll-light);
+  }
+
+  .checkbox-item label {
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    flex: 1;
+  }
+
+  /* Navigation */
+  .nav-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    padding-bottom: 20px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--driscoll-blue), var(--driscoll-light));
+    color: white;
+  }
+
+  .btn-primary:hover { opacity: 0.9; }
+
+  .btn-primary:disabled {
+    background: #b0bec5;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: white;
+    color: var(--driscoll-blue);
+    border: 2px solid var(--driscoll-blue);
+  }
+
+  .btn-start {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-top: 16px;
+  }
+
+  /* Results */
+  .result-card {
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .result-refer {
+    background: linear-gradient(135deg, #ffebee, #ffcdd2);
+    border: 2px solid #ef9a9a;
+  }
+
+  .result-monitor {
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    border: 2px solid #a5d6a7;
+  }
+
+  .result-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+  }
+
+  .result-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .result-refer .result-title { color: var(--refer); }
+  .result-monitor .result-title { color: var(--monitor); }
+
+  .result-text {
+    font-size: 14px;
+    color: var(--text-light);
+    line-height: 1.6;
+  }
+
+  /* Score details */
+  .score-breakdown {
+    background: white;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+    text-align: left;
+  }
+
+  .score-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .score-item:last-child { border-bottom: none; }
+
+  .score-label { color: var(--text-light); }
+
+  .score-value {
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+  }
+
+  .score-yes {
+    background: #ffebee;
+    color: var(--refer);
+  }
+
+  .score-no {
+    background: #e8f5e9;
+    color: var(--monitor);
+  }
+
+  /* Education sections */
+  .education-section {
+    margin-top: 16px;
+  }
+
+  .education-section h3 {
+    font-size: 15px;
+    color: var(--driscoll-blue);
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--driscoll-accent);
+  }
+
+  .education-section p, .education-section li {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 6px;
+    line-height: 1.6;
+  }
+
+  .education-section ul {
+    padding-left: 18px;
+  }
+
+  .tip-box {
+    background: #e3f2fd;
+    border-left: 4px solid var(--driscoll-accent);
+    padding: 12px 14px;
+    border-radius: 0 8px 8px 0;
+    margin: 10px 0;
+  }
+
+  .tip-box p {
+    font-size: 13px;
+    color: var(--driscoll-blue);
+    margin: 0;
+  }
+
+  .warning-box {
+    background: #fff3e0;
+    border-left: 4px solid #ff9800;
+    padding: 12px 14px;
+    border-radius: 0 8px 8px 0;
+    margin: 10px 0;
+  }
+
+  .warning-box p {
+    font-size: 13px;
+    color: #e65100;
+    margin: 0;
+  }
+
+  /* Accordion for education */
+  .accordion {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .accordion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--driscoll-blue);
+    border: none;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+  }
+
+  .accordion-header:hover { background: #f8f9fa; }
+
+  .accordion-arrow {
+    transition: transform 0.3s;
+    font-size: 12px;
+  }
+
+  .accordion.open .accordion-arrow {
+    transform: rotate(180deg);
+  }
+
+  .accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    background: #fafbfc;
+  }
+
+  .accordion.open .accordion-content {
+    max-height: 2000px;
+  }
+
+  .accordion-body {
+    padding: 16px;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: #999;
+    line-height: 1.6;
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .screen.active {
+    animation: fadeIn 0.3s ease;
+  }
+
+  /* Age input */
+  .age-input-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .age-input {
+    width: 80px;
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 18px;
+    text-align: center;
+    font-family: inherit;
+    color: var(--text);
+  }
+
+  .age-input:focus {
+    outline: none;
+    border-color: var(--driscoll-accent);
+  }
+
+  .age-unit {
+    font-size: 15px;
+    color: var(--text-light);
+  }
+
+  /* Vitals input */
+  .vitals-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .vitals-label {
+    font-size: 13px;
+    color: var(--text-light);
+    width: 100px;
+    flex-shrink: 0;
+  }
+
+  .vitals-input {
+    width: 70px;
+    padding: 10px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px;
+    text-align: center;
+    font-family: inherit;
+  }
+
+  .vitals-input:focus {
+    outline: none;
+    border-color: var(--driscoll-accent);
+  }
+
+  .vitals-unit {
+    font-size: 12px;
+    color: #999;
+  }
+
+  /* Print styles */
+  @media print {
+    .header, .nav-buttons, .btn, .preliminary-banner, .progress-container { display: none; }
+    .container { max-width: 100%; padding: 20px; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="hospital-name">Driscoll Children's Hospital</div>
+  <h1>POTS Screening Tool</h1>
+  <div class="subtitle">Postural Orthostatic Tachycardia Syndrome</div>
+</div>
+
+<div class="preliminary-banner">
+  PRELIMINARY SCREENING TOOL — NOT A DIAGNOSTIC INSTRUMENT
+</div>
+
+<div class="progress-container">
+  <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+</div>
+
+<div class="container">
+
+  <!-- SCREEN: Welcome -->
+  <div class="screen active" id="screen-welcome">
+    <div class="card">
+      <h2>Welcome</h2>
+      <p>This tool helps determine if your child may benefit from a <strong>pediatric cardiology evaluation</strong> for Postural Orthostatic Tachycardia Syndrome (POTS).</p>
+      <p>It is designed to be used in consultation with your child's pediatrician and does <strong>not</strong> replace a medical evaluation.</p>
+    </div>
+
+    <div class="card">
+      <h2>What is POTS?</h2>
+      <p>POTS is a condition where the heart rate increases excessively when moving from lying down to standing up. It can cause symptoms like dizziness, fainting, fatigue, and rapid heartbeat.</p>
+      <p>POTS is increasingly recognized in children and adolescents, and effective treatments are available.</p>
+    </div>
+
+    <div class="card">
+      <h2>Before You Begin</h2>
+      <p>This screening takes about <strong>3–5 minutes</strong>. You will be asked about:</p>
+      <ul>
+        <li>Your child's age</li>
+        <li>Symptoms your child experiences</li>
+        <li>When symptoms occur and how long they've been present</li>
+        <li>Heart rate measurements (if available — not required)</li>
+      </ul>
+
+      <div class="tip-box">
+        <p><strong>Tip:</strong> If you have heart rate measurements (lying down vs. standing), have those ready. If not, the screening will still work based on symptoms alone.</p>
+      </div>
+    </div>
+
+    <div class="card" style="background: #fafbfc; border: 1px dashed var(--border);">
+      <p style="font-size: 12px; color: #999; text-align: center; margin: 0;">
+        This tool does not collect, store, or transmit any personal health information. All responses remain on your device only.
+      </p>
+    </div>
+
+    <button class="btn btn-primary btn-start" onclick="startScreening()">
+      Begin Screening
+    </button>
+  </div>
+
+  <!-- SCREEN: Questions (dynamically rendered) -->
+  <div class="screen" id="screen-questions">
+    <div class="card" id="questionCard">
+      <!-- Populated by JS -->
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" id="btnBack" onclick="prevQuestion()">Back</button>
+      <button class="btn btn-primary" id="btnNext" onclick="nextQuestion()" disabled>Next</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: Results -->
+  <div class="screen" id="screen-results">
+    <div id="resultsContent">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── QUESTIONS ─────────────────────────────────────────────
+const questions = [
+  {
+    id: 'age',
+    type: 'number',
+    number: 1,
+    text: "How old is your child?",
+    help: "POTS screening criteria differ slightly by age group.",
+    unit: "years old",
+    min: 1,
+    max: 21
+  },
+  {
+    id: 'duration',
+    type: 'single',
+    number: 2,
+    text: "How long has your child been experiencing these symptoms?",
+    help: "POTS is generally diagnosed when symptoms have persisted for at least 3 months.",
+    options: [
+      { label: "Less than 1 month", value: 'lt1m', score: 0 },
+      { label: "1 – 3 months", value: '1to3m', score: 1 },
+      { label: "3 – 6 months", value: '3to6m', score: 2 },
+      { label: "More than 6 months", value: 'gt6m', score: 3 }
+    ]
+  },
+  {
+    id: 'core_symptoms',
+    type: 'multi',
+    number: 3,
+    text: "Which of the following does your child experience when standing up or being upright for a while?",
+    help: "Select all that apply. These are the core symptoms of POTS.",
+    options: [
+      { label: "Dizziness or lightheadedness", value: 'dizzy' },
+      { label: "Rapid or pounding heartbeat (palpitations)", value: 'palpitations' },
+      { label: "Fainting or near-fainting (syncope / pre-syncope)", value: 'syncope' },
+      { label: "Feeling shaky or tremulous", value: 'tremor' },
+      { label: "Blurred or tunnel vision", value: 'vision' },
+      { label: "Nausea or stomach discomfort when upright", value: 'nausea' }
+    ]
+  },
+  {
+    id: 'additional_symptoms',
+    type: 'multi',
+    number: 4,
+    text: "Does your child also experience any of these?",
+    help: "These are commonly associated with POTS. Select all that apply.",
+    options: [
+      { label: "Chronic fatigue that limits daily activities", value: 'fatigue' },
+      { label: "Exercise intolerance (gets exhausted very easily)", value: 'exercise' },
+      { label: "Difficulty concentrating or 'brain fog'", value: 'brainfog' },
+      { label: "Headaches (especially when upright)", value: 'headache' },
+      { label: "Difficulty sleeping or disrupted sleep", value: 'sleep' },
+      { label: "Chest pain or tightness", value: 'chest' },
+      { label: "Shortness of breath with normal activities", value: 'sob' },
+      { label: "Hands or feet that change color (purple/red) when standing", value: 'acrocyanosis' }
+    ]
+  },
+  {
+    id: 'positional',
+    type: 'single',
+    number: 5,
+    text: "Do symptoms clearly improve when your child lies down?",
+    help: "A hallmark of POTS is that symptoms are triggered by being upright and relieved by lying down.",
+    options: [
+      { label: "Yes — symptoms clearly improve when lying down", value: 'yes', score: 3 },
+      { label: "Somewhat — partial improvement", value: 'somewhat', score: 1 },
+      { label: "No — symptoms don't change with position", value: 'no', score: 0 },
+      { label: "Not sure", value: 'unsure', score: 0 }
+    ]
+  },
+  {
+    id: 'triggers',
+    type: 'multi',
+    number: 6,
+    text: "When are symptoms most likely to occur?",
+    help: "Select all that apply.",
+    options: [
+      { label: "Standing in line, during assemblies, or at events", value: 'standing' },
+      { label: "In the morning (especially getting out of bed)", value: 'morning' },
+      { label: "During or after hot showers or baths", value: 'heat' },
+      { label: "After meals", value: 'meals' },
+      { label: "During physical activity or exercise", value: 'exercise' },
+      { label: "In hot weather", value: 'hot_weather' },
+      { label: "During menstrual periods", value: 'menstrual' }
+    ]
+  },
+  {
+    id: 'impact',
+    type: 'single',
+    number: 7,
+    text: "How much do these symptoms affect your child's daily life?",
+    help: "Consider school attendance, activities, and overall well-being.",
+    options: [
+      { label: "Minimal — mostly able to do normal activities", value: 'minimal', score: 0 },
+      { label: "Moderate — misses some school or activities", value: 'moderate', score: 1 },
+      { label: "Significant — frequently misses school or has stopped activities", value: 'significant', score: 2 },
+      { label: "Severe — largely homebound or bed-bound", value: 'severe', score: 3 }
+    ]
+  },
+  {
+    id: 'onset',
+    type: 'multi',
+    number: 8,
+    text: "Did symptoms begin around or after any of the following?",
+    help: "Select all that apply. These are known triggers for POTS onset in children.",
+    options: [
+      { label: "A viral illness (COVID-19, mono, flu, etc.)", value: 'viral' },
+      { label: "A growth spurt / puberty", value: 'growth' },
+      { label: "A concussion or head injury", value: 'concussion' },
+      { label: "Surgery or prolonged bed rest", value: 'surgery' },
+      { label: "Major stress or emotional event", value: 'stress' },
+      { label: "None of the above / not sure", value: 'none' }
+    ]
+  },
+  {
+    id: 'hr_available',
+    type: 'single',
+    number: 9,
+    text: "Have you measured your child's heart rate lying down and after standing?",
+    help: "If you have, the next question will ask for those numbers. If not, that's okay — the screening can still give you guidance.",
+    options: [
+      { label: "Yes, I have heart rate measurements", value: 'yes', score: 0 },
+      { label: "No, I haven't measured heart rate", value: 'no', score: 0 }
+    ]
+  },
+  {
+    id: 'hr_values',
+    type: 'vitals',
+    number: 10,
+    text: "Enter your child's heart rate measurements",
+    help: "Have your child lie down for 5 minutes, then measure heart rate. Then have them stand still for 2, 5, and/or 10 minutes and measure again. Enter whichever measurements you have.",
+    conditional: { question: 'hr_available', value: 'yes' },
+    fields: [
+      { label: "Lying down", id: 'hr_lying', unit: 'bpm' },
+      { label: "Standing (2 min)", id: 'hr_stand2', unit: 'bpm' },
+      { label: "Standing (5 min)", id: 'hr_stand5', unit: 'bpm' },
+      { label: "Standing (10 min)", id: 'hr_stand10', unit: 'bpm' }
+    ]
+  },
+  {
+    id: 'family_hx',
+    type: 'multi',
+    number: 11,
+    text: "Is there a family history of any of the following?",
+    help: "Select all that apply. Some conditions associated with POTS can run in families.",
+    options: [
+      { label: "POTS or dysautonomia", value: 'pots' },
+      { label: "Ehlers-Danlos syndrome or joint hypermobility", value: 'eds' },
+      { label: "Autoimmune conditions (lupus, thyroid disease, etc.)", value: 'autoimmune' },
+      { label: "Fainting / passing out easily", value: 'syncope' },
+      { label: "None of the above / not sure", value: 'none' }
+    ]
+  },
+  {
+    id: 'hypermobility',
+    type: 'single',
+    number: 12,
+    text: "Is your child unusually flexible or 'double-jointed'?",
+    help: "Joint hypermobility is commonly associated with POTS in children.",
+    options: [
+      { label: "Yes", value: 'yes', score: 1 },
+      { label: "No", value: 'no', score: 0 },
+      { label: "Not sure", value: 'unsure', score: 0 }
+    ]
+  }
+];
+
+// ─── STATE ─────────────────────────────────────────────────
+let currentQuestion = 0;
+let answers = {};
+let activeQuestions = [];
+
+function getActiveQuestions() {
+  return questions.filter(q => {
+    if (q.conditional) {
+      return answers[q.conditional.question] === q.conditional.value;
+    }
+    return true;
+  });
+}
+
+// ─── RENDERING ─────────────────────────────────────────────
+function renderQuestion() {
+  activeQuestions = getActiveQuestions();
+  const q = activeQuestions[currentQuestion];
+  const card = document.getElementById('questionCard');
+  const total = activeQuestions.length;
+  const pct = ((currentQuestion + 1) / total) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  let html = `<span class="question-number">${currentQuestion + 1}</span>`;
+  html += `<div class="question-text">${q.text}</div>`;
+  if (q.help) html += `<div class="question-help">${q.help}</div>`;
+
+  if (q.type === 'single') {
+    html += '<div class="options">';
+    q.options.forEach(opt => {
+      const sel = answers[q.id] === opt.value ? 'selected' : '';
+      html += `<button class="option-btn ${sel}" onclick="selectSingle('${q.id}','${opt.value}',this)">${opt.label}</button>`;
+    });
+    html += '</div>';
+  }
+  else if (q.type === 'multi') {
+    html += '<div class="checkbox-group">';
+    const selected = answers[q.id] || [];
+    q.options.forEach(opt => {
+      const checked = selected.includes(opt.value);
+      html += `<div class="checkbox-item ${checked ? 'checked' : ''}" onclick="toggleCheckbox(this,'${q.id}','${opt.value}')">
+        <input type="checkbox" ${checked ? 'checked' : ''} tabindex="-1">
+        <label>${opt.label}</label>
+      </div>`;
+    });
+    html += '</div>';
+  }
+  else if (q.type === 'number') {
+    const val = answers[q.id] || '';
+    html += `<div class="age-input-group">
+      <input type="number" class="age-input" id="ageInput" value="${val}"
+             min="${q.min}" max="${q.max}" inputmode="numeric"
+             oninput="handleAgeInput(this)" placeholder="—">
+      <span class="age-unit">${q.unit}</span>
+    </div>`;
+  }
+  else if (q.type === 'vitals') {
+    html += '<div>';
+    q.fields.forEach(f => {
+      const val = (answers[q.id] && answers[q.id][f.id]) || '';
+      html += `<div class="vitals-input-row">
+        <span class="vitals-label">${f.label}</span>
+        <input type="number" class="vitals-input" id="${f.id}" value="${val}"
+               inputmode="numeric" min="30" max="250"
+               oninput="handleVitalsInput()" placeholder="—">
+        <span class="vitals-unit">${f.unit}</span>
+      </div>`;
+    });
+    html += '<div class="tip-box"><p>Only fill in the measurements you have. At minimum, we need the lying-down and one standing measurement.</p></div>';
+    html += '</div>';
+  }
+
+  card.innerHTML = html;
+  document.getElementById('btnBack').style.visibility = currentQuestion === 0 ? 'hidden' : 'visible';
+  updateNextButton();
+}
+
+// ─── INPUT HANDLERS ────────────────────────────────────────
+function selectSingle(qid, value, btn) {
+  answers[qid] = value;
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  updateNextButton();
+  // Auto-advance after short delay
+  setTimeout(() => {
+    if (canAdvance()) nextQuestion();
+  }, 300);
+}
+
+function toggleCheckbox(el, qid, value) {
+  if (!answers[qid]) answers[qid] = [];
+  const idx = answers[qid].indexOf(value);
+  if (idx >= 0) {
+    answers[qid].splice(idx, 1);
+    el.classList.remove('checked');
+    el.querySelector('input').checked = false;
+  } else {
+    // If selecting "none", deselect others; if selecting others, deselect "none"
+    if (value === 'none') {
+      answers[qid] = ['none'];
+    } else {
+      answers[qid] = answers[qid].filter(v => v !== 'none');
+      answers[qid].push(value);
+    }
+    // Re-render to update checkbox visual state
+    renderQuestion();
+  }
+  updateNextButton();
+}
+
+function handleAgeInput(input) {
+  const val = parseInt(input.value);
+  if (val >= 1 && val <= 21) {
+    answers['age'] = val;
+  } else {
+    delete answers['age'];
+  }
+  updateNextButton();
+}
+
+function handleVitalsInput() {
+  const q = activeQuestions[currentQuestion];
+  answers[q.id] = {};
+  q.fields.forEach(f => {
+    const input = document.getElementById(f.id);
+    if (input && input.value) {
+      answers[q.id][f.id] = parseInt(input.value);
+    }
+  });
+  updateNextButton();
+}
+
+function canAdvance() {
+  const q = activeQuestions[currentQuestion];
+  if (q.type === 'single') return answers[q.id] !== undefined;
+  if (q.type === 'multi') return answers[q.id] && answers[q.id].length > 0;
+  if (q.type === 'number') return answers[q.id] !== undefined;
+  if (q.type === 'vitals') {
+    const v = answers[q.id];
+    return v && v.hr_lying && (v.hr_stand2 || v.hr_stand5 || v.hr_stand10);
+  }
+  return true;
+}
+
+function updateNextButton() {
+  document.getElementById('btnNext').disabled = !canAdvance();
+}
+
+// ─── NAVIGATION ────────────────────────────────────────────
+function startScreening() {
+  showScreen('screen-questions');
+  currentQuestion = 0;
+  renderQuestion();
+}
+
+function nextQuestion() {
+  activeQuestions = getActiveQuestions();
+  if (currentQuestion < activeQuestions.length - 1) {
+    currentQuestion++;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    calculateAndShowResults();
+  }
+}
+
+function prevQuestion() {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    showScreen('screen-welcome');
+    document.getElementById('progressBar').style.width = '0%';
+  }
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── SCORING / RESULTS ────────────────────────────────────
+function calculateAndShowResults() {
+  document.getElementById('progressBar').style.width = '100%';
+
+  let score = 0;
+  let flags = [];
+  let details = {};
+
+  // Age check
+  const age = answers.age || 0;
+  const isAdolescent = age >= 12;
+
+  // Duration (≥3 months is diagnostic criterion)
+  const dur = answers.duration;
+  if (dur === '3to6m' || dur === 'gt6m') {
+    score += 3;
+    flags.push('Symptoms present ≥ 3 months');
+    details['Duration ≥ 3 months'] = true;
+  } else if (dur === '1to3m') {
+    score += 1;
+    details['Duration ≥ 3 months'] = false;
+  } else {
+    details['Duration ≥ 3 months'] = false;
+  }
+
+  // Core symptoms
+  const core = answers.core_symptoms || [];
+  const coreCount = core.length;
+  if (coreCount >= 3) {
+    score += 3;
+    flags.push(`${coreCount} core orthostatic symptoms`);
+  } else if (coreCount >= 1) {
+    score += coreCount;
+  }
+  details['Core orthostatic symptoms'] = coreCount > 0 ? `${coreCount} of 6` : 'None';
+
+  // Key individual core symptoms
+  if (core.includes('syncope')) {
+    score += 2;
+    flags.push('Syncope / near-syncope reported');
+  }
+  if (core.includes('palpitations')) {
+    score += 1;
+  }
+
+  // Additional symptoms
+  const additional = answers.additional_symptoms || [];
+  const addCount = additional.length;
+  if (addCount >= 3) score += 2;
+  else if (addCount >= 1) score += 1;
+  details['Associated symptoms'] = addCount > 0 ? `${addCount} of 8` : 'None';
+
+  // Positional relief
+  if (answers.positional === 'yes') {
+    score += 3;
+    flags.push('Clear positional symptom relief');
+    details['Symptoms improve lying down'] = true;
+  } else if (answers.positional === 'somewhat') {
+    score += 1;
+    details['Symptoms improve lying down'] = 'Partial';
+  } else {
+    details['Symptoms improve lying down'] = false;
+  }
+
+  // Triggers
+  const triggers = answers.triggers || [];
+  const orthostaticTriggers = triggers.filter(t => ['standing', 'morning', 'heat', 'hot_weather'].includes(t));
+  if (orthostaticTriggers.length >= 2) {
+    score += 2;
+    flags.push('Multiple orthostatic triggers');
+  }
+  details['Orthostatic triggers'] = orthostaticTriggers.length > 0 ? `${orthostaticTriggers.length}` : 'None';
+
+  // Impact
+  if (answers.impact === 'severe') {
+    score += 2;
+    flags.push('Severe functional impairment');
+  } else if (answers.impact === 'significant') {
+    score += 1;
+    flags.push('Significant functional impairment');
+  }
+  details['Functional impact'] = answers.impact ? answers.impact.charAt(0).toUpperCase() + answers.impact.slice(1) : 'Not specified';
+
+  // Onset triggers
+  const onset = answers.onset || [];
+  if (onset.includes('viral')) {
+    score += 1;
+    flags.push('Post-viral onset');
+  }
+  if (onset.includes('concussion')) {
+    score += 1;
+    flags.push('Post-concussion onset');
+  }
+
+  // Heart rate data
+  let hrIncrease = null;
+  if (answers.hr_available === 'yes' && answers.hr_values) {
+    const v = answers.hr_values;
+    const lying = v.hr_lying;
+    const standing = Math.max(v.hr_stand2 || 0, v.hr_stand5 || 0, v.hr_stand10 || 0);
+    if (lying && standing) {
+      hrIncrease = standing - lying;
+      const threshold = isAdolescent ? 30 : 40;
+      if (hrIncrease >= threshold) {
+        score += 5;
+        flags.push(`HR increase of ${hrIncrease} bpm (threshold: ≥${threshold} bpm)`);
+        details['Heart rate increase'] = `${hrIncrease} bpm — MEETS CRITERIA`;
+      } else {
+        details['Heart rate increase'] = `${hrIncrease} bpm — below threshold`;
+      }
+      // Absolute standing HR > 120 in children is also concerning
+      if (standing > 120) {
+        score += 1;
+        flags.push('Standing heart rate > 120 bpm');
+      }
+    }
+  } else {
+    details['Heart rate data'] = 'Not provided';
+  }
+
+  // Family history
+  const fhx = answers.family_hx || [];
+  if (fhx.includes('pots')) {
+    score += 1;
+    flags.push('Family history of POTS/dysautonomia');
+  }
+  if (fhx.includes('eds')) {
+    score += 1;
+    flags.push('Family history of EDS/hypermobility');
+  }
+  details['Relevant family history'] = fhx.filter(f => f !== 'none').length > 0;
+
+  // Hypermobility
+  if (answers.hypermobility === 'yes') {
+    score += 1;
+    flags.push('Joint hypermobility noted');
+    details['Hypermobility'] = true;
+  } else {
+    details['Hypermobility'] = false;
+  }
+
+  // ─── DETERMINE RECOMMENDATION ───────────────────────────
+  // Threshold: score ≥ 7 → refer. This is calibrated to flag when there's
+  // meaningful clinical suspicion. We intentionally err on the side of
+  // referring (sensitivity > specificity for a screening tool).
+  const shouldRefer = score >= 7;
+
+  renderResults(shouldRefer, score, flags, details, hrIncrease);
+}
+
+function renderResults(shouldRefer, score, flags, details, hrIncrease) {
+  showScreen('screen-results');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const container = document.getElementById('resultsContent');
+  let html = '';
+
+  // Result card
+  if (shouldRefer) {
+    html += `
+    <div class="result-card result-refer">
+      <div class="result-icon">&#9829;</div>
+      <div class="result-title">Cardiology Evaluation Recommended</div>
+      <div class="result-text">
+        Based on the responses provided, your child's symptoms are consistent with possible POTS.
+        We recommend scheduling an evaluation with a <strong>pediatric cardiologist</strong> for further assessment.
+      </div>
+    </div>`;
+  } else {
+    html += `
+    <div class="result-card result-monitor">
+      <div class="result-icon">&#10003;</div>
+      <div class="result-title">Continue Monitoring with Pediatrician</div>
+      <div class="result-text">
+        Based on the responses provided, the symptoms described do not strongly suggest POTS at this time.
+        Continue working with your child's pediatrician to monitor symptoms and explore other possible causes.
+      </div>
+    </div>`;
+  }
+
+  // Flags
+  if (flags.length > 0) {
+    html += '<div class="card"><h2>Key Findings</h2><div class="score-breakdown">';
+    flags.forEach(f => {
+      html += `<div class="score-item"><span class="score-label">${f}</span><span class="score-value score-yes">Noted</span></div>`;
+    });
+    html += '</div></div>';
+  }
+
+  // Score breakdown
+  html += '<div class="card"><h2>Screening Summary</h2><div class="score-breakdown">';
+  Object.entries(details).forEach(([k, v]) => {
+    let display, cls;
+    if (v === true) { display = 'Yes'; cls = 'score-yes'; }
+    else if (v === false) { display = 'No'; cls = 'score-no'; }
+    else { display = v; cls = typeof v === 'string' && v.includes('MEETS') ? 'score-yes' : 'score-no'; }
+    html += `<div class="score-item"><span class="score-label">${k}</span><span class="score-value ${cls}">${display}</span></div>`;
+  });
+  html += '</div></div>';
+
+  // Important disclaimer
+  html += `
+  <div class="card">
+    <div class="warning-box">
+      <p><strong>Important:</strong> This is a preliminary screening tool and is <strong>not</strong> a diagnosis.
+      POTS can only be diagnosed by a qualified physician through a complete medical evaluation,
+      which typically includes a tilt table test or active standing test with continuous heart rate and blood pressure monitoring.</p>
+    </div>
+  </div>`;
+
+  // ─── EDUCATION SECTION ──────────────────────────────────
+  html += '<div class="card"><h2>Learn More About POTS</h2>';
+
+  // What is POTS
+  html += `
+  <div class="accordion" id="acc-what">
+    <button class="accordion-header" onclick="toggleAccordion('acc-what')">
+      <span>What is POTS?</span>
+      <span class="accordion-arrow">&#9660;</span>
+    </button>
+    <div class="accordion-content">
+      <div class="accordion-body">
+        <p>Postural Orthostatic Tachycardia Syndrome (POTS) is a disorder of the autonomic nervous system — the system that controls automatic body functions like heart rate, blood pressure, and digestion.</p>
+        <p>In POTS, the body has difficulty adjusting to position changes. When your child stands up, blood pools in the lower body, and the heart beats much faster than normal to compensate. This rapid heart rate and poor blood flow to the brain cause the symptoms your child may be experiencing.</p>
+        <p><strong>Key diagnostic criteria in children/adolescents:</strong></p>
+        <ul>
+          <li>Heart rate increase of ≥40 bpm (ages 6–12) or ≥30 bpm (ages 12–19) within 10 minutes of standing</li>
+          <li>Symptoms present for at least 3 months</li>
+          <li>No significant drop in blood pressure (which would indicate a different condition)</li>
+        </ul>
+        <p>POTS is more common than previously thought, affecting an estimated 1–3 million Americans, with higher prevalence in adolescent females.</p>
+      </div>
+    </div>
+  </div>`;
+
+  // Common causes
+  html += `
+  <div class="accordion" id="acc-causes">
+    <button class="accordion-header" onclick="toggleAccordion('acc-causes')">
+      <span>What Causes POTS in Children?</span>
+      <span class="accordion-arrow">&#9660;</span>
+    </button>
+    <div class="accordion-content">
+      <div class="accordion-body">
+        <p>POTS can develop for several reasons:</p>
+        <ul>
+          <li><strong>Post-viral:</strong> Many cases begin after a viral illness (including COVID-19, mononucleosis, or influenza). The virus may trigger an immune response affecting the autonomic nervous system.</li>
+          <li><strong>Rapid growth:</strong> Adolescent growth spurts can temporarily disrupt autonomic regulation as the body adapts.</li>
+          <li><strong>Deconditioning:</strong> Prolonged bed rest or inactivity (from illness, injury, or surgery) can worsen or trigger POTS.</li>
+          <li><strong>Hypermobility / Ehlers-Danlos Syndrome:</strong> Children with joint hypermobility have stretchy blood vessels, making blood pooling worse.</li>
+          <li><strong>Autoimmune:</strong> In some cases, the body produces antibodies that affect autonomic nerve function.</li>
+          <li><strong>Post-concussion:</strong> Head injuries can disrupt autonomic function.</li>
+        </ul>
+        <p>In many pediatric cases, POTS improves significantly over time, especially with proper treatment and lifestyle modifications.</p>
+      </div>
+    </div>
+  </div>`;
+
+  // Lifestyle modifications
+  html += `
+  <div class="accordion" id="acc-lifestyle">
+    <button class="accordion-header" onclick="toggleAccordion('acc-lifestyle')">
+      <span>Lifestyle Changes That Help</span>
+      <span class="accordion-arrow">&#9660;</span>
+    </button>
+    <div class="accordion-content">
+      <div class="accordion-body">
+        <p>While awaiting evaluation, these evidence-based strategies can help manage symptoms:</p>
+
+        <p><strong>Hydration</strong></p>
+        <ul>
+          <li>Aim for 2–3 liters of fluid per day (water, electrolyte drinks)</li>
+          <li>Oral rehydration solutions (like Liquid IV, LMNT, or Pedialyte) can help more than water alone</li>
+          <li>Front-load fluids in the morning before getting out of bed</li>
+        </ul>
+
+        <p><strong>Salt Intake</strong></p>
+        <ul>
+          <li>Increase dietary salt to 3–5 grams per day (with physician guidance)</li>
+          <li>Salt helps expand blood volume, reducing heart rate spikes</li>
+          <li>Salt tablets are available but should be used under medical supervision</li>
+        </ul>
+
+        <p><strong>Graduated Exercise</strong></p>
+        <ul>
+          <li>Start with recumbent exercises (swimming, rowing, recumbent biking) that don't require standing</li>
+          <li>Gradually progress to upright exercises over weeks to months</li>
+          <li>Even 20–30 minutes, 3–4 times per week can significantly improve symptoms</li>
+          <li>The Levine/CHOP exercise protocols are specifically designed for POTS patients</li>
+        </ul>
+
+        <p><strong>Compression Garments</strong></p>
+        <ul>
+          <li>Waist-high compression stockings (20–30 mmHg) can reduce blood pooling</li>
+          <li>Abdominal binders may also help</li>
+          <li>Most effective when worn during upright activities</li>
+        </ul>
+
+        <p><strong>Sleeping Position</strong></p>
+        <ul>
+          <li>Elevate the head of the bed 4–6 inches (use blocks under the bed legs, not extra pillows)</li>
+          <li>This trains the body to maintain blood volume while sleeping</li>
+        </ul>
+
+        <p><strong>Avoiding Triggers</strong></p>
+        <ul>
+          <li>Rise slowly from lying or sitting — sit on the edge of the bed before standing</li>
+          <li>Avoid prolonged standing — shift weight, cross legs, or sit when possible</li>
+          <li>Avoid hot showers; use lukewarm water and keep a chair in the shower</li>
+          <li>Eat smaller, more frequent meals to avoid blood pooling in the gut</li>
+          <li>Stay cool — heat worsens symptoms</li>
+        </ul>
+
+        <div class="tip-box">
+          <p><strong>Important:</strong> Do not restrict your child's activity out of fear. Deconditioning makes POTS worse. Gentle, progressive exercise is one of the most effective treatments.</p>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  // What to expect at cardiology
+  html += `
+  <div class="accordion" id="acc-expect">
+    <button class="accordion-header" onclick="toggleAccordion('acc-expect')">
+      <span>What to Expect at a Cardiology Evaluation</span>
+      <span class="accordion-arrow">&#9660;</span>
+    </button>
+    <div class="accordion-content">
+      <div class="accordion-body">
+        <p>If your child is referred to a pediatric cardiologist, the evaluation may include:</p>
+        <ul>
+          <li><strong>Detailed history:</strong> The cardiologist will ask about symptoms, timing, triggers, and medical history</li>
+          <li><strong>Physical exam:</strong> Including assessment of heart sounds, joint flexibility, and skin changes</li>
+          <li><strong>Active standing test:</strong> Heart rate and blood pressure measured lying down and then standing at intervals (2, 5, and 10 minutes)</li>
+          <li><strong>Tilt table test:</strong> Your child lies on a table that is tilted to an upright position while heart rate and blood pressure are continuously monitored</li>
+          <li><strong>Electrocardiogram (ECG):</strong> To check heart rhythm</li>
+          <li><strong>Echocardiogram:</strong> An ultrasound of the heart to ensure the heart structure is normal</li>
+          <li><strong>Blood work:</strong> To rule out thyroid issues, anemia, and other conditions that mimic POTS</li>
+        </ul>
+        <p>The evaluation is non-invasive and typically completed in 1–2 visits.</p>
+
+        <p><strong>How to prepare:</strong></p>
+        <ul>
+          <li>Keep a symptom diary for 1–2 weeks before the visit (when symptoms occur, what triggers them, severity 1–10)</li>
+          <li>Note how much fluid and salt your child consumes daily</li>
+          <li>If possible, take heart rate readings at home (lying and standing) on several days</li>
+          <li>Bring a list of all medications and supplements</li>
+          <li>Have your child wear comfortable clothing (no tights or restrictive clothing for the tilt test)</li>
+          <li>Your child should be well-hydrated on the day of the test</li>
+        </ul>
+      </div>
+    </div>
+  </div>`;
+
+  // Treatment overview
+  html += `
+  <div class="accordion" id="acc-treatment">
+    <button class="accordion-header" onclick="toggleAccordion('acc-treatment')">
+      <span>Treatment Options for Pediatric POTS</span>
+      <span class="accordion-arrow">&#9660;</span>
+    </button>
+    <div class="accordion-content">
+      <div class="accordion-body">
+        <p>Treatment is individualized, but typically includes:</p>
+
+        <p><strong>First-line (non-pharmacologic):</strong></p>
+        <ul>
+          <li>Increased fluid and salt intake</li>
+          <li>Graduated exercise program (Levine or CHOP protocol)</li>
+          <li>Compression garments</li>
+          <li>Lifestyle modifications (as described above)</li>
+        </ul>
+
+        <p><strong>Medications (if lifestyle changes are insufficient):</strong></p>
+        <ul>
+          <li><strong>Fludrocortisone:</strong> Helps the body retain salt and water, expanding blood volume</li>
+          <li><strong>Midodrine:</strong> Tightens blood vessels to prevent pooling</li>
+          <li><strong>Beta-blockers (low-dose):</strong> Can reduce excessive heart rate increase</li>
+          <li><strong>Ivabradine:</strong> Specifically slows heart rate without affecting blood pressure</li>
+          <li><strong>Pyridostigmine:</strong> Improves autonomic nerve signaling</li>
+        </ul>
+        <p>Medication choices depend on the specific type of POTS and your child's symptoms. Your cardiologist will discuss the best options.</p>
+
+        <p><strong>Prognosis in children:</strong></p>
+        <div class="tip-box">
+          <p>The good news: Many adolescents with POTS see significant improvement over 2–5 years, and some fully recover. Early treatment and consistent exercise are the strongest predictors of improvement.</p>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  // School accommodations
+  html += `
+  <div class="accordion" id="acc-school">
+    <button class="accordion-header" onclick="toggleAccordion('acc-school')">
+      <span>School Accommodations for POTS</span>
+      <span class="accordion-arrow">&#9660;</span>
+    </button>
+    <div class="accordion-content">
+      <div class="accordion-body">
+        <p>Children with POTS may qualify for a <strong>504 Plan</strong> or <strong>IEP</strong> accommodations. Common accommodations include:</p>
+        <ul>
+          <li><strong>Water and salty snacks:</strong> Unrestricted access during class</li>
+          <li><strong>Bathroom passes:</strong> Unlimited, no questions asked</li>
+          <li><strong>Elevator access</strong> (if applicable)</li>
+          <li><strong>Seating:</strong> Ability to sit or leave class if feeling faint</li>
+          <li><strong>Modified PE:</strong> Adapted physical education with recumbent options</li>
+          <li><strong>Schedule flexibility:</strong> Later start time if mornings are worst; ability to rest during the day</li>
+          <li><strong>Extra time:</strong> For assignments and tests (brain fog is real and recognized)</li>
+          <li><strong>Hybrid/remote learning:</strong> On high-symptom days</li>
+          <li><strong>Temperature:</strong> Access to air-conditioned spaces; avoid outdoor heat exposure</li>
+        </ul>
+        <p>Ask your pediatrician or cardiologist for a letter documenting the diagnosis and recommended accommodations.</p>
+      </div>
+    </div>
+  </div>`;
+
+  // Resources
+  html += `
+  <div class="accordion" id="acc-resources">
+    <button class="accordion-header" onclick="toggleAccordion('acc-resources')">
+      <span>Trusted Resources</span>
+      <span class="accordion-arrow">&#9660;</span>
+    </button>
+    <div class="accordion-content">
+      <div class="accordion-body">
+        <p><strong>Medical Resources:</strong></p>
+        <ul>
+          <li>Dysautonomia International — <em>dysautonomiainternational.org</em></li>
+          <li>The Dysautonomia Project (book and website)</li>
+          <li>Standing Up to POTS — <em>standinguptopots.org</em></li>
+        </ul>
+        <p><strong>Exercise Protocols:</strong></p>
+        <ul>
+          <li>The CHOP Modified Dallas Exercise Program (ask your cardiologist)</li>
+          <li>The Levine Protocol for POTS</li>
+        </ul>
+        <p><strong>Support Groups:</strong></p>
+        <ul>
+          <li>POTS parent support groups on Facebook</li>
+          <li>Dysautonomia International's family support network</li>
+        </ul>
+      </div>
+    </div>
+  </div>`;
+
+  html += '</div>'; // close Learn More card
+
+  // Next steps
+  if (shouldRefer) {
+    html += `
+    <div class="card">
+      <h2>Suggested Next Steps</h2>
+      <ol style="padding-left: 20px;">
+        <li style="margin-bottom: 8px; font-size: 14px;">Share these screening results with your child's pediatrician</li>
+        <li style="margin-bottom: 8px; font-size: 14px;">Request a referral to <strong>Pediatric Cardiology at Driscoll Children's Hospital</strong></li>
+        <li style="margin-bottom: 8px; font-size: 14px;">Begin lifestyle modifications while awaiting the appointment (hydration, salt, gentle exercise)</li>
+        <li style="margin-bottom: 8px; font-size: 14px;">Keep a symptom diary to bring to the cardiology visit</li>
+        <li style="margin-bottom: 8px; font-size: 14px;">If possible, measure and record heart rate (lying and standing) on several days</li>
+      </ol>
+      <div class="tip-box">
+        <p><strong>Contact Driscoll Children's Hospital Pediatric Cardiology</strong> to schedule an evaluation. Bring this screening summary and your symptom diary to the appointment.</p>
+      </div>
+    </div>`;
+  } else {
+    html += `
+    <div class="card">
+      <h2>Suggested Next Steps</h2>
+      <ol style="padding-left: 20px;">
+        <li style="margin-bottom: 8px; font-size: 14px;">Share these results with your child's pediatrician</li>
+        <li style="margin-bottom: 8px; font-size: 14px;">Begin a symptom diary — track when symptoms occur, triggers, and severity</li>
+        <li style="margin-bottom: 8px; font-size: 14px;">Ensure your child is well-hydrated (2–3 liters/day) and has adequate salt intake</li>
+        <li style="margin-bottom: 8px; font-size: 14px;">Try measuring heart rate lying down and after standing for 2, 5, and 10 minutes</li>
+        <li style="margin-bottom: 8px; font-size: 14px;">If symptoms persist beyond 3 months or worsen, repeat this screening</li>
+      </ol>
+      <div class="warning-box">
+        <p><strong>Seek immediate medical attention</strong> if your child experiences: fainting with injury, chest pain with exertion, prolonged loss of consciousness, or seizure-like activity.</p>
+      </div>
+    </div>`;
+  }
+
+  // Restart
+  html += `
+  <div style="text-align: center; margin: 20px 0;">
+    <button class="btn btn-secondary" onclick="restart()" style="flex: none; display: inline-block; padding: 12px 32px;">
+      Start Over
+    </button>
+  </div>`;
+
+  // Footer
+  html += `
+  <div class="footer">
+    <p><strong>Driscoll Children's Hospital</strong><br>Pediatric Cardiology</p>
+    <p style="margin-top: 8px;">This is a <strong>preliminary screening tool</strong> and does not constitute medical advice, diagnosis, or treatment.
+    Always consult a qualified healthcare provider for medical concerns.</p>
+    <p style="margin-top: 8px;">&copy; ${new Date().getFullYear()} Driscoll Children's Hospital. All rights reserved.</p>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+function toggleAccordion(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+function restart() {
+  answers = {};
+  currentQuestion = 0;
+  document.getElementById('progressBar').style.width = '0%';
+  showScreen('screen-welcome');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
